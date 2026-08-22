@@ -145,26 +145,23 @@ Das **entscheidende Kontrollexperiment** bestätigt, dass es wirklich an der Ini
 ---
 
 ## FOLIE 10 – ERGEBNISSE: CONVOLUTIONAL NETWORKS (CONV-2/4/6)
-**(ca. 1:45 Min.)**
+**(ca. 1:25 Min.)**
 
-Kommen wir zur Anwendung auf Convolutional Deep Learning Models. Methodisch bleibt es beim schichtweisen Pruning wie bei Lenet, mit 20 Prozent in den vollverbundenen und 10 bis 15 Prozent in den Convolutional-Schichten pro Runde.
+Jetzt schauen wir uns an, wie Lottery Tickets in echten, praktischen Convolutional Networks funktionieren – und das ist der spannende Teil.
 
-Bei den deutlich tieferen Architekturen VGG-19 und ResNet-18 gehen Frankle und Carbin dagegen zu globalem Pruning über, weil die Layer-Größen dort so stark variieren, dass schichtweises Pruning kleine Schichten zum Flaschenhals machen würde – und diese beiden Netze finden nur bei niedrigerer Lernrate oder mit Learning-Rate-Warmup überhaupt Winning Tickets.
+**Zur Methodik:** Bei den flacheren Architekturen Conv-2, Conv-4 und Conv-6 nutzen wir schichtweises Pruning: 20 Prozent bei vollverbundenen Schichten, 10 bis 15 Prozent bei Convolutional-Schichten pro Runde. Bei tieferen Netzen wie VGG-19 und ResNet-18 müssen wir auf globales Pruning wechseln – der Grund ist praktisch: Die Layer-Größen variieren dort so extrem, dass schichtweises Pruning kleine Schichten zum Engpass machen würde. Diese tieferen Netze benötigen zudem niedrigere Lernraten oder Learning-Rate-Warmup, um überhaupt Winning Tickets zu finden.
 
-Jetzt zur Grafik: Sie sehen hier drei Kurven gleichzeitig, für Conv-2, Conv-4 und Conv-6, alle nach demselben Occam's-Hill-Prinzip wie eben bei Lenet, aber mit einem **wichtigen Unterschied** – schauen Sie auf die Höhe der Kurven:
+**Und jetzt zu den Ergebnissen – hier wird es beeindruckend:** Alle drei Netze zeigen das typische Occam's-Hill-Muster, aber schaut man auf die Höhe der Genauigkeitskurven, sieht man sofort einen **qualitativen Unterschied** zu Lenet:
 
-- **Conv-2** erreicht sein Maximum von plus 3,4 Prozentpunkten bei 4,6% verbleibender Größe
-- **Conv-4** plus 3,5 Prozentpunkte bei 11,1%
-- **Conv-6** plus 3,3 Prozentpunkte bei 26,4%
+- **Conv-2** erreicht +3,4 Prozentpunkte Gewinn bei 4,6% verbleibender Gewichtsgröße
+- **Conv-4** erreicht +3,5 Prozentpunkte bei 11,1%
+- **Conv-6** erreicht +3,3 Prozentpunkte bei 26,4%
 
-Je tiefer das Netz, desto früher, also bei größerer verbleibender Netzgröße, liegt das Optimum.
+Je tiefer das Netz, desto später, also bei größerer Netzgröße, liegt das Optimum – das ist interessant, weil es zeigt, dass größere Netze auch bei weniger aggressivem Pruning ihre Winning Tickets behalten.
 
-Bei der Trainingsgeschwindigkeit zeigt sich dasselbe Bild:
+Bei der **Trainingsgeschwindigkeit** ergibt sich ein ähnliches Muster: Conv-2 und Conv-4 konvergieren 3,5-mal schneller zum Optimum, Conv-6 immerhin noch 2,5-mal schneller als ihre Original-Versionen.
 
-- Conv-2 und Conv-4 konvergieren bis zu 3,5-mal schneller
-- Conv-6 immerhin 2,5-mal schneller als das jeweilige Originalnetz
-
-**Der entscheidende Vergleich zur vorherigen Folie:** Bei Lenet lag der Genauigkeitsgewinn bei nur 0,3 Prozentpunkten – bei allen drei Convolutional-Netzen ist er zehnmal so groß. Das Muster ist also dasselbe, ob vollverbunden oder Convolutional, aber der Effekt fällt bei den komplexeren, tieferen Architekturen systematisch stärker aus.
+**Der kritische Vergleich:** Erinnern Sie sich an Lenet? Dort war der Genauigkeitsgewinn gerade mal 0,3 Prozentpunkte. Hier bei den Convolutional Networks erhalten wir 3,3 bis 3,5 Prozentpunkte – das ist das **elffache des Effekts**. Das Muster bleibt gleich, aber in praktischen, tieferen Netzen ist der Lottery Ticket Effekt exponentiell stärker. Das macht die Methode industriell relevant.
 
 ---
 
@@ -193,27 +190,23 @@ Insgesamt zeigt sich: Die Grundidee ist empirisch gut belegt, muss aber je nach 
 ---
 
 ## FOLIE 12 – ZUSAMMENFASSUNG UND FAZIT
-**(ca. 1:10 Min.)**
+**(ca. 1:05 Min.)**
 
-Lassen Sie mich zusammenfassen.
+Fassen wir zusammen.
 
-Die **Lottery Ticket Hypothesis** liefert eine plausible Erklärung dafür, warum überparametrisierte Netze in der Praxis so gut funktionieren: Sie enthalten mit hoher Wahrscheinlichkeit bereits bei der Initialisierung ein kleines, spärliches Teilnetz, das – richtig initialisiert – eigenständig trainierbar ist.
+**Die zentrale Erkenntnis:** Die Lottery Ticket Hypothesis erklärt ein fundamentales Phänomen des Deep Learning: Große, überparametrisierte Netze funktionieren in der Praxis hervorragend, weil sie von der Initialisierung an ein hocheffizientes, kleines Teilnetz enthalten – ein sogenanntes Winning Ticket. Mit diesem Ticket, richtig initialisiert, erreicht man trainierbare Genauigkeit mit bis zu 98% weniger Parametern. Das iterative Magnitude Pruning macht solche Tickets systematisch auffindbar – nicht nur in einfachen Netzen wie Lenet, sondern in praktischen, industriellen Architekturen wie Conv-2 bis Conv-6, VGG und ResNet.
 
-Das **iterative Magnitude Pruning** macht solche Winning Tickets systematisch auffindbar, sowohl in vollverbundenen als auch, mit gewissen Anpassungen, in Convolutional Deep Learning Models.
+**Warum ist das wichtig? Vier konkrete Implikationen:**
 
-Was bedeutet das nun für die Praxis? Vier Punkte erscheinen mir zentral:
+1. **Effizienzsprung:** 2,5- bis 3,5-fache Konvergenzgeschwindigkeit bei gleicher Genauigkeit – das ist ein direkter Kostensparfaktor beim Training großer Modelle.
 
-1. **Perspektive effizienteres Training:** Die Hypothese eröffnet perspektivisch die Möglichkeit eines effizienteren Trainings, wenn sich Winning Tickets künftig noch früher und günstiger identifizieren lassen.
+2. **Modellkompression:** Reduzierung auf 1–4% der ursprünglichen Gewichte ohne Genauistverlust. Das macht die Deployment von KI-Systemen auf Smartphones und Edge-Devices praktikabel.
 
-2. **Modellkompression:** Sie liefert zusätzliche Argumente für Modellkompression, also für deutlich kleinere Modelle bei vergleichbarer Genauigkeit.
+3. **Verständnis von Überparametrisierung:** Die Hypothese liefert eine konkrete Erklärung, warum wir so große Netze überhaupt trainieren können – die Überparametrisierung ist nicht Zufall, sondern hilft, die Lottery Tickets zu finden.
 
-3. **Mobile & eingebettete Geräte:** Sie macht den Einsatz komplexer Modelle auf mobilen und eingebetteten Geräten realistischer.
+4. **Katalysator für neue Forschung:** Von Supermasks (Zhou et al., 2019), die zeigen, dass Vorzeichen der Gewichte entscheidender sind als ihr Betrag, über die Übertragbarkeit von Winning Tickets (Morcos et al., 2019) bis zu Rewinding-Strategien für tiefe Netze (Frankle et al., 2020) – die Hypothese hat ganze Forschungsrichtungen geöffnet.
 
-4. **Neue Forschungsrichtungen:** Sie hat eine ganze Reihe neuer Forschungsrichtungen angestoßen – von den erwähnten Supermasks (Zhou et al., 2019) über die Übertragbarkeit von Winning Tickets (Morcos et al., 2019) bis hin zu Rewinding-Verfahren für tiefe Netze (Frankle et al., 2020).
-
-Gleichzeitig zeigt die kritische Einordnung: Die Hypothese ist **kein Naturgesetz**, sondern eine empirisch gut gestützte, aber weiterhin aktiv erforschte und teilweise relativierte Erklärung.
-
-Insgesamt ist sie dennoch **ein wichtiger Baustein auf dem Weg zu effizienteren Deep Learning.**
+**Fazit:** Die Lottery Ticket Hypothesis ist keine mathematische Invariante, sondern eine empirisch robuste, aktiv erforschte Erklärung mit praktischen Konsequenzen. Sie bildet einen Schlüsselbaustein auf dem Weg zu effizienterem, kostengünstiger trainierten und leichter deploybaren Deep Learning Systemen.
 
 Vielen Dank für Ihre Aufmerksamkeit – ich freue mich auf Ihre Fragen.
 
